@@ -1,20 +1,20 @@
 # Root to Role
 
-**Learn. Build. Apply.**
+Root to Role starts with a simple job browser: explore technology jobs already
+collected by the scraper, search and filter them, and open the original listing
+to read more or apply.
 
-Root to Role is a planned web application that turns real tech-job requirements
-into a skill tree. A user connects selected GitHub repositories, sees evidence
-of what they have built, chooses what to learn next, and finds relevant jobs
-with application links.
-
-The project also supports weekly experiments: set a starting profile, learn
-and build, track applications and interview outcomes, and use the experience
-to improve the product.
+The proposed V1 starting page shows role groups with listing counts and common
+requirements, so a recent graduate can explore before choosing a role. No
+account or upfront career-path selection is required.
 
 ## Status
 
-Planning. The [draft specification](docs/spec.md) describes the first release,
-data quality rules, and later features.
+Planning. The [V1 draft specification](docs/spec.md) defines the browsing flow,
+data quality rules, and acceptance criteria. Skill trees and personalization
+are deferred until actual use reveals a need. Open [prototype.html](prototype.html) locally to try the browsing flow with
+fictional sample jobs. The [earlier skill-tree concept](docs/skill-tree-concept.md)
+is retained for reference.
 
 ## Data source
 
