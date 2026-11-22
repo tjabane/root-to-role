@@ -1,0 +1,5 @@
+/data/gold/
+__pycache__/
+/sites/
+/node_modules/
+**/dist/

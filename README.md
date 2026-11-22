@@ -1,24 +1,29 @@
-# Root to Role
+﻿# Root to Role
 
-Root to Role starts with a simple job browser: explore technology jobs already
-collected by the scraper, search and filter them, and open the original listing
-to read more or apply.
+Root to Role is a job browser and project-to-skills prototype. The local
+[prototype](prototype.html) shows role match bars, job listings, skill links,
+and project completion with a sample profile. Job availability is unverified.
 
-The proposed V1 starting page shows role groups with listing counts and common
-requirements, so a recent graduate can explore before choosing a role. No
-account or upfront career-path selection is required.
+The next implementation is a Bun monorepo with a React frontend, an API, and a
+background ingestion Lambda. See the [monorepo design](docs/monorepo-architecture.md).
+The [V1 specification](docs/spec.md) and [Gold data analysis](docs/gold-analysis.md)
+document the source and data quality rules.
 
-## Status
+## Current local files
 
-Planning. The [V1 draft specification](docs/spec.md) defines the browsing flow,
-data quality rules, and acceptance criteria. Skill trees and personalization
-are deferred until actual use reveals a need. Open [prototype.html](prototype.html) locally to try the browsing flow with
-fictional sample jobs. The [earlier skill-tree concept](docs/skill-tree-concept.md)
-is retained for reference.
+- `apps/web/src/` holds the current prototype's scripts, styles, and job snapshot.
+  The root `prototype.html` loads those files directly. `sites/root-to-role/` is
+  the separate checkout for the existing hosted Site.
+- `data/gold/gold.sqlite` is the local database used to refresh the prototype.
+  `data/gold/20261121T164526Z/gold.json` is the converted source export that
+  can recreate it. Both are ignored by Git.
+- `scripts/export_prototype_data.py` refreshes the browser read model:
 
-## Data source
+  ```powershell
+  python scripts/export_prototype_data.py
+  node apps/web/tests/check.mjs
+  ```
 
-The initial job data comes from the Gold technology-jobs layer in
-[melo-kgodumodumo](https://github.com/tjabane/melo-kgodumodumo). This web
-application is a separate project from both that data pipeline and the proposed
-job-context MCP server.
+The first hosted version is [here](https://root-to-role-prototype.t-tjabane.chatgpt.site)
+and is owner-private. Local prototype edits after that deployment have not been
+published there.

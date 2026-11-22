@@ -1,89 +1,32 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Root to Role - Browse jobs</title>
-<style>
-:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;font-size:16px;color:#edf1f7;background:#11151c;color-scheme:dark;--muted:#a7b1c0;--line:#303844;--accent:#b9edc5}
-*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:auto;padding:40px 28px 64px}.brand{display:inline-block;color:inherit;font-size:19px;font-weight:750;text-decoration:none;margin-bottom:64px}.brand span{color:var(--accent)}h1{font-size:36px;letter-spacing:-1px;margin:0 0 12px}p{line-height:1.6}.intro{color:var(--muted);margin:0 0 36px}button,a{outline-offset:5px}button:focus-visible,a:focus-visible{outline:2px solid var(--accent)}button{font:inherit;cursor:pointer}a{color:var(--accent)}#roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.role{display:flex;flex-direction:column;align-items:flex-start;width:100%;background:#191f28;color:inherit;border:1px solid var(--line);border-radius:14px;text-align:left;padding:24px;transition:border-color .15s,background .15s}.role:hover{border-color:var(--accent);background:#1d2630}.role-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-bottom:22px;color:var(--accent);background:#26362f;border-radius:10px}.role-icon svg{width:25px;height:25px}.role-top{width:100%}.role:hover .name{text-decoration:underline;text-underline-offset:4px}.role-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.name{font-size:19px;font-weight:650}.count{color:var(--accent);white-space:nowrap;font-size:14px}.text-button{background:none;border:0;color:var(--accent);padding:0;text-decoration:underline;text-underline-offset:4px}.back{margin-bottom:28px}.job{padding:24px 0;border-top:1px solid var(--line)}.job a{font-size:19px;font-weight:650;text-decoration:none;line-height:1.5}.job a:hover{text-decoration:underline}.job h2{font-size:19px;margin:0;font-weight:650}.job p{color:var(--muted);font-size:14px;margin:7px 0 0}.note{margin-top:52px;color:var(--muted);font-size:14px}.unavailable{color:var(--muted);font-size:14px}[hidden]{display:none!important}@media(max-width:540px){main{padding:28px 20px 44px}.brand{margin-bottom:44px}h1{font-size:30px}.name{font-size:17px}.role-top{gap:12px}#roles{grid-template-columns:1fr}.role{padding:22px}}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore collected technology jobs and understand the skills they require.">
+<title>Root to Role · Explore technology jobs</title>
+<link rel="stylesheet" href="apps/web/src/style.css">
+<link rel="stylesheet" href="apps/web/src/scorecard.css">
+<script src="apps/web/src/data.js" defer></script><script src="apps/web/src/scorecard.js" defer></script><script src="apps/web/src/app.js" defer></script>
 </head>
-<body>
-<main>
-<a class="brand" href="#" id="home"><span>root</span> to role</a>
-<section id="overview" aria-labelledby="overview-title">
-<h1 id="overview-title">Explore roles.</h1>
-<p class="intro">Pick a role to see available jobs.</p>
-<div id="roles"></div>
-</section>
-<section id="listings" aria-labelledby="list-title" hidden>
-<button class="text-button back" id="back">Back to roles</button>
-<h1 id="list-title" tabindex="-1"></h1>
-<p class="intro" id="result-count" role="status"></p>
+<body><main>
+<nav aria-label="Main navigation"><a class="brand" href="?view=roles"><span>root</span> to role</a><div><a href="?view=jobs">Browse jobs</a><a href="?view=skills">Skills analytics</a></div></nav>
+<header><p class="eyebrow">FIND YOUR NEXT DIRECTION</p><h1 id="title">Explore roles.</h1><p id="intro" class="intro">Start with a role, or explore the whole collection.</p></header>
+<aside class="snapshot"><strong>Collected jobs, with context.</strong><span id="snapshot">Loading job snapshot…</span></aside>
+<div id="failure" class="panel" hidden><h2>Job data could not load.</h2><p>Reload to try again.</p><button id="retry">Retry</button></div>
+<noscript><p>Enable JavaScript to search the collected jobs.</p></noscript>
+<section id="overview" aria-label="Role scorecards"><div id="roles" class="roles"></div><section class="project-section" aria-labelledby="project-heading"><h2 id="project-heading">Projects</h2><p class="project-hint">Mark a project complete to update the bars. Select a skill to highlight its roles.</p><div id="project-cards" class="project-cards"></div><p id="skill-selection" class="project-hint" role="status" aria-live="polite"></p></section></section>
+<section id="workspace" hidden>
+<form id="filters" class="filters" role="search">
+<div class="search-field"><label for="query">Search jobs and skills</label><input id="query" type="search" placeholder="Title, company, Python…" autocomplete="off"></div>
+<div><label for="role">Role</label><select id="role"><option value="all">All roles</option></select></div>
+<div><label for="location">Location</label><select id="location"><option value="all">All locations</option></select></div>
+<button id="reset" type="button" class="subtle">Reset filters</button>
+</form>
+<p id="result-count" class="muted" role="status" aria-live="polite"></p>
 <div id="jobs"></div>
+<div id="analytics" hidden><p class="muted" id="coverage"></p><div class="table-scroll"><table><caption>Most required skills</caption><thead><tr><th scope="col">Skill</th><th scope="col">Listings requiring it</th></tr></thead><tbody id="skills"></tbody></table></div></div>
+<p id="empty" class="panel" hidden>No listings match these filters. Try a broader search or reset the filters.</p>
+<button id="more" hidden>Load more</button>
 </section>
-<p class="note">Demo data. Jobs are fictional; links open example.com.</p>
-</main>
-<script>
-'use strict';
-const roleGroups = [
- {id:'software',name:'Software Engineering',symbol:'{ }',color:'#b9edc5'},
- {id:'data',name:'Data Engineering',symbol:'[ ]',color:'#9bcaff'},
- {id:'security',name:'Security Engineering',symbol:'< >',color:'#e9bd8d'},
- {id:'ml',name:'Machine Learning Engineering',symbol:'*',color:'#c8b1ff'}
-];
-// Fictional fixtures. Replace this collection with the job read interface later.
-const jobs = [
- {id:'s1',role:'software',title:'Graduate Software Engineer',company:'Acacia Labs',location:'Johannesburg',experience:'Graduates welcome; no professional experience required.',status:'open',seen:'2026-11-21',required:['Python','Git','Relevant degree'],preferred:['SQL'],summary:'Build internal services with a small product team and contribute tests and documentation.'},
- {id:'s2',role:'software',title:'Backend Engineer',company:'Kite Systems',location:'Cape Town',experience:'2+ years of software development experience.',status:'open',seen:'2026-11-20',required:['Python','Git','APIs'],preferred:['Docker'],summary:'Develop and maintain APIs that power a customer-facing application.'},
- {id:'s3',role:'software',title:'Junior Frontend Developer',company:'Fable Digital',location:'Remote',experience:null,status:'open',seen:'2026-11-19',required:['JavaScript','Git','HTML & CSS'],preferred:['React'],summary:'Build accessible web interfaces alongside designers and backend developers.'},
- {id:'s4',role:'software',title:'Application Developer',company:'Kite Systems',location:'Johannesburg',experience:'1+ year of development experience.',status:'unknown',seen:'2026-11-16',required:null,preferred:[],summary:'Help maintain business applications. Extracted requirements are unavailable for this example.'},
- {id:'d1',role:'data',title:'Graduate Data Engineer',company:'River Analytics',location:'Cape Town',experience:'Recent graduates may apply.',status:'open',seen:'2026-11-21',required:['Python','SQL','Relevant degree'],preferred:['Git'],summary:'Help build repeatable data ingestion and transformation workflows.'},
- {id:'d2',role:'data',title:'Data Engineer',company:'Acacia Labs',location:'Johannesburg',experience:'3+ years building data pipelines.',status:'open',seen:'2026-11-20',required:['Python','SQL','ETL'],preferred:['Airflow'],summary:'Develop pipelines and improve the quality of reporting datasets.'},
- {id:'d3',role:'data',title:'Junior Data Engineer',company:'Northstar Retail',location:'Durban',experience:'0-1 years; academic projects accepted.',status:'open',seen:'2026-11-18',required:['SQL','Git','ETL'],preferred:['Python'],summary:'Transform operational data into dependable tables for analytics.'},
- {id:'c1',role:'security',title:'Associate Security Engineer',company:'Bastion Works',location:'Pretoria',experience:'1+ year in an IT or security role.',status:'open',seen:'2026-11-21',required:['Networking','Linux','Python'],preferred:['Security certification'],summary:'Help investigate vulnerabilities and improve infrastructure security controls.'},
- {id:'c2',role:'security',title:'Application Security Engineer',company:'Kite Systems',location:'Remote',experience:'3+ years in application security.',status:'open',seen:'2026-11-19',required:['Python','Threat modelling','Secure coding'],preferred:['CI/CD'],summary:'Partner with developers to find and fix application security weaknesses.'},
- {id:'c3',role:'security',title:'Security Engineering Intern',company:'Bastion Works',location:'Pretoria',experience:'Final-year students and recent graduates welcome.',status:'unknown',seen:'2026-11-17',required:['Networking','Linux'],preferred:['Python'],summary:'Support a security team with lab exercises and documented investigations.'},
- {id:'m1',role:'ml',title:'Junior Machine Learning Engineer',company:'Signal Studio',location:'Cape Town',experience:'Academic machine learning projects accepted.',status:'open',seen:'2026-11-20',required:['Python','Model evaluation','Relevant degree'],preferred:['SQL'],summary:'Evaluate model experiments and help package predictions into a service.'},
- {id:'m2',role:'ml',title:'Machine Learning Engineer',company:'River Analytics',location:'Remote',experience:'2+ years deploying machine learning systems.',status:'open',seen:'2026-11-18',required:['Python','Model evaluation','APIs'],preferred:['Docker'],summary:'Deploy and monitor prediction services with reproducible training workflows.'},
- {id:'u1',role:null,title:'Technology Graduate Programme',company:'Northstar Retail',location:null,experience:'Recent graduates welcome.',status:'open',seen:'2026-11-17',required:null,preferred:[],summary:'Explore different technology teams through a graduate rotation. Role classification and extracted requirements are unavailable.'}
-].map(job => ({...job,sourceUrl:job.id==='u1'?null:'https://example.com/#demo-job-'+job.id}));
-
-const $ = id => document.getElementById(id);
-const escapeHtml = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const openJobs = jobs.filter(job => job.status === 'open');
-let lastRole = null;
-const roleIcons = {
- software:'<path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/>',
- data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
- security:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/>',
- ml:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><circle cx="12" cy="12" r="2"/>'
-};
-function renderRoles(){
- $('roles').innerHTML = roleGroups.map(role=>{
-  const list=openJobs.filter(job=>job.role===role.id);
-  return `<button class="role" data-role="${role.id}"><span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${roleIcons[role.id]}</svg></span><span class="role-top"><span class="name">${escapeHtml(role.name)}</span><span class="count">${list.length} jobs</span></span></button>`;
- }).join('');
-}
-function showListings(role){
- lastRole=role;
- const list=openJobs.filter(job=>job.role===role).sort((a,b)=>b.seen.localeCompare(a.seen)||a.id.localeCompare(b.id));
- $('list-title').textContent=roleGroups.find(group=>group.id===role)?.name||'Jobs';
- $('result-count').textContent=`${list.length} ${list.length===1?'job':'jobs'} - Open a listing to read more.`;
- $('jobs').innerHTML=list.map(job=>`<article class="job"><h2>${job.sourceUrl?`<a href="${escapeHtml(job.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(job.title)}</a>`:escapeHtml(job.title)}</h2><p>${escapeHtml(job.company)} &middot; ${escapeHtml(job.location||'Location unknown')}</p><p>${escapeHtml(job.experience||'Experience requirements unknown')}</p>${job.sourceUrl?'':'<p class="unavailable">Original link unavailable</p>'}</article>`).join('')||'<p>No jobs available for this role.</p>';
- $('overview').hidden=true;$('listings').hidden=false;
- $('list-title').focus();window.scrollTo(0,0);
-}
-function showOverview(){
- $('listings').hidden=true;$('overview').hidden=false;
- const target=lastRole ? $('roles').querySelector(`[data-role="${lastRole}"]`) : $('roles').querySelector('button');
- target?.focus();window.scrollTo(0,0);
-}
-$('roles').addEventListener('click',event=>{const button=event.target.closest('[data-role]');if(button)showListings(button.dataset.role);});
-$('back').addEventListener('click',showOverview);
-$('home').addEventListener('click',event=>{event.preventDefault();showOverview();});
-renderRoles();
-</script>
-</body>
-</html>
+<footer><p>Counts describe this collection, not the whole job market. Gold statuses were recorded at extraction time; current availability is unverified. Check each original listing before applying.</p><p>Repeated observations are grouped by company and exact vacancy URL. This can still leave duplicates. Skills summaries exclude extractions flagged for review.</p></footer>
+</main></body></html>

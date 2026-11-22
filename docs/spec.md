@@ -143,9 +143,9 @@ Existing contract references:
 Skill trees, mandatory archetype selection, GitHub sign-in and repository
 analysis, skill-gap scoring, learning recommendations, application tracking,
 automated applications, and weekly experiment dashboards are deferred.
-The [earlier skill-tree concept](skill-tree-concept.md) preserves those ideas
-for reference. The local prototype.html demonstrates the V1 browsing flow with fictional jobs;
-it does not yet connect to the scraper.
+The local `prototype.html` demonstrates the browsing flow with a snapshot of
+collected Gold jobs and a sample profile. It is not yet connected to live
+scraper updates or GitHub.
 
 ## Validate through use
 

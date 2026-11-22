@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const root=new URL('../src/',import.meta.url);
+const source=readFileSync(new URL('app.js',root),'utf8');
+const context=vm.createContext({URL,document:{getElementById:()=>({addEventListener(){}})}});
+vm.runInContext(source.replace(/start\(\);\s*$/,''),context);
+vm.runInContext(readFileSync(new URL('data.js',root),'utf8'),context);
+vm.runInContext(`
+ const all={role:'all',location:'all',query:''};
+ if(jobs.length!==datasetMetadata.vacancyCount)throw Error('Snapshot count mismatch');
+ if(new Set(jobs.map(j=>j.id)).size!==jobs.length)throw Error('Duplicate IDs');
+ if(jobs.some(j=>j.status==='closed'))throw Error('Closed listing included');
+ if(jobs.some(j=>j.sourceUrl&&!safeUrl(j.sourceUrl)))throw Error('Unsafe source URL');
+ if(filterJobs(jobs,all).length!==jobs.length)throw Error('All jobs inaccessible');
+ globalThis.actualCount=jobs.length;
+`,context);
+const run=code=>vm.runInContext(code,context);
+assert.equal(run(`safeUrl('javascript:alert(1)')`),null);
+assert.equal(run(`safeUrl('https://user:pass@example.com/job')`),null);
+assert.equal(run(`analyse([{required:['Python','Python'],requiresReview:false},{required:['Python'],requiresReview:true}]).skills[0].count`),1);
+assert.equal(run(`analyse([{required:[],requiresReview:true}]).covered`),0);
+assert.equal(run(`filterJobs([{id:'1',role:null,title:'Engineer',company:'Example',location:'Cape Town',required:['Python'],seen:'2026-11-21'}],{role:'other',location:'Cape Town',query:'python'}).length`),1);
+assert.equal(run(`filterJobs(jobs,{role:'software',location:'all',query:''}).every(j=>j.role==='software')`),true);
+console.log(`Passed: ${context.actualCount} listings, safe links, counts, composed filters and reviewed skill summaries.`);
